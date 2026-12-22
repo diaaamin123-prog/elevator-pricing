@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>تسعير المصاعد</title>
+<meta name="claude:search" content="برنامج تسعير تلقائي للمصاعد (جيربوكس، جيرلس، هيدروليك، درام). المستخدم يدخل الأدوار والاختيارات فيطلع السعر، والأدمن يعدل الأسعار ويضيف بنود وأنواع جديدة.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>
+:root{--bg:#f6f6f3;--c:#fff;--t:#1d1d1b;--m:#6b6b66;--a:#0f6b4f;--b:#dcdcd6;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#161615;--c:#222220;--t:#eeeee9;--m:#a2a29b;--a:#46c79b;--b:#3a3a37}}
+body{margin:0;background:var(--bg);color:var(--t);font:15px system-ui,sans-serif;padding:12px}
+h3{margin:14px 0 6px}.card{background:var(--c);border:1px solid var(--b);border-radius:12px;padding:12px;margin:8px 0}
+label{display:block;color:var(--m);font-size:13px;margin:8px 0 2px}input,select,button{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:8px;width:100%;box-sizing:border-box}
+button{background:var(--a);color:#fff;border:0;cursor:pointer;margin-top:8px}button.s{background:var(--bg);color:var(--t);border:1px solid var(--b)}
+.tabs{display:flex;gap:6px}.tabs button{margin:0}.r{display:flex;gap:6px}.r>*{flex:1}.tot{font-size:22px;color:var(--a);font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{padding:3px;font-size:13px;text-align:right}.w{overflow-x:auto}td input{min-width:70px;padding:5px}.ln{display:flex;justify-content:space-between;font-size:13px;padding:2px 0}
+</style></head><body>
+<div class="tabs"><button id="t1">عرض سعر</button><button class="s" id="t2">الأدمن</button></div>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s),E=(t,h)=>{const e=document.createElement(t);if(h!=null)e.innerHTML=h;return e};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P=(k,l,v)=>({k,l,v});
+const DEF={pw:"1234",
+P:[P('set9','طقم عمود 9+5 للمتر',780),P('set16','طقم عمود 16+5 للمتر',1100),P('r9','عمود 9 منفرد للمتر',0),P('r16','عمود 16 منفرد للمتر',1100),P('brk','كابولي',25),P('plt','بلتة',25),P('sup','سبورتينة',10),P('crt','مسمار خرطوش',10),P('fbolt','مسمار فلانشة',10),P('ang','زاوية 6م',1000),P('knee','ركبة',12),
+P('lab1g','مصنعية مرحلة 1 للدور (جيربوكس/جيرلس)',2500),P('lab1h','مصنعية مرحلة 1 للدور (هيدروليك)',3500),P('lab1d','مصنعية مرحلة 1 للدور (درام)',5000),
+P('cab','كابينة مربعة بير 1×1',35000),P('cabR','كابينة دائرية بير 1×1',65000),P('cabH','كابينة هيدروليك بير 1×1',55000),P('cabS','زيادة الكابينة لكل 20 سم',5000),
+P('baseG','فرش مكنة جيربوكس/جيرلس',7000),P('baseD','فرش مكنة درام',25000),P('para','باراشوت',10000),P('chair','كراسي كابينة',5000),P('cwb','ظهر ثقل',5000),P('pit','سوسة بير',1000),P('tass','تيشة حبل',500),P('labM','مصنعية مكنة/مضخة',5000),P('labC','مصنعية كابينة',5000),
+P('ctlRest','باقي الكنترول مع الإنفرتر',20000),P('emg','طوارئ (زيادة)',9000),P('hCtl','كنترول هيدروليك',18000),P('hEmg','طوارئ مدمج هيدروليك',6000),
+P('elec','كهرباء للدور',9000),P('elecH','كهرباء للدور (هيدروليك)',9500),P('labE','مصنعية كهرباء للدور',2500),
+P('tow','برج معدني للمتر 1×1',18000),P('towS','زيادة البرج للمتر لكل نص متر في بعد',5000),P('civ','أعمال مدنية للدور',10000),P('rdoor','باب برج دائري',14000)],
+L:{
+out:{t:'أبواب خارجية (سعر عند 70، زيادة كل 10 سم)',c:[['n','الاسم'],['p','سعر 70',1],['s','زيادة',1]],r:[{n:'نصف محلي محمد محمود',p:3500,s:2000},{n:'نصف محلي أوتاك',p:5500,s:2000},{n:'نصف تركي',p:8000,s:2000},{n:'أوتوماتيك إيطالي',p:35000,s:2000},{n:'إيطالي صيني استانلس',p:16000,s:1000},{n:'إيطالي صيني صاج',p:11000,s:1000},{n:'سيكوريت بانوراما',p:20000,s:5000}]},
+inn:{t:'أبواب داخلية (كابينة)',c:[['n','الاسم'],['p','سعر 70',1],['s','زيادة',1]],r:[{n:'من غير',p:0,s:0},{n:'أوتوماتيك إيطالي',p:65000,s:10000},{n:'فولدينج تركي (70/80)',p:25000,s:10000},{n:'إيطالي صيني استانلس',p:41000,s:2000},{n:'إيطالي صيني صاج',p:37000,s:2000}]},
+mach:{t:'مكن ومضخات (النوع: g جيربوكس، l جيرلس، h هيدروليك، d درام)',c:[['t','النوع'],['n','الاسم'],['o','القدرة (حصان g / كيلو وات)',1],['p','السعر',1],['r','عدد الأحبال',1],['tm','أقصى مسافة (هيدروليك)',1]],r:[{t:'g',n:'بريمو إيطالي',o:10,p:125000,r:4,tm:0},{t:'h',n:'13 حصان 380 فولت',o:13,p:171000,r:0,tm:6.5},{t:'h',n:'6.5 حصان 220 فولت',o:6.5,p:172000,r:0,tm:6.5},{t:'h',n:'10.5 حصان 380 فولت',o:10.5,p:160000,r:0,tm:7},{t:'h',n:'4 حصان 220 فولت',o:4,p:139000,r:0,tm:2},{t:'h',n:'30 حصان 380 فولت',o:30,p:330000,r:0,tm:10.5},{t:'d',n:'إيطالي جير',o:4,p:160000,r:2,tm:0},{t:'d',n:'تركي أكيش',o:4,p:85000,r:2,tm:0},{t:'d',n:'تركي استس',o:4,p:100000,r:2,tm:0}]},
+rope:{t:'أحبال (سعر المتر)',c:[['n','المنشأ'],['g','جيربوكس/جيرلس',1],['d','درام 8 مم',1]],r:[{n:'صيني',g:45,d:55},{n:'تركي',g:65,d:75},{n:'كوري',g:75,d:80},{n:'إيطالي',g:95,d:85},{n:'ألماني',g:140,d:150}]},
+inv:{t:'إنفرتر',c:[['n','الماركة'],['kw','كيلو وات',1],['p','السعر',1]],r:[{n:'ياسكاوا',kw:7.5,p:35000},{n:'ياسكاوا',kw:5.5,p:32000}]},
+two:{t:'كنترول سرعتين (جيربوكس)',c:[['n','المنشأ'],['p','السعر',1]],r:[{n:'صيني',p:0},{n:'كوري',p:0},{n:'ياباني',p:0}]},
+ups:{t:'UPS (جيرلس)',c:[['n','الاسم'],['p','السعر',1]],r:[]},
+enc:{t:'خامات تغطية البرج (سعر المتر المربع)',c:[['n','الخامة'],['p','السعر',1]],r:[{n:'سكوريت',p:0},{n:'بيكسي',p:0},{n:'كلادينج',p:0},{n:'حوائط',p:0},{n:'جبس بورد',p:0}]},
+ext:{t:'بنود إضافية (per: f ثابت، fl للدور، m للمتر)',c:[['n','البند'],['p','السعر',1],['per','per']],r:[]}}};
+let D=JSON.parse(JSON.stringify(DEF)),admin=false,db=null,res=null;
+const pv=k=>(D.P.find(x=>x.k===k)||{v:0}).v*1;
+const priceD=(o,size)=>o.p*1+o.s*Math.max(0,(Math.max(size,70)-70)/10);
+const f=n=>Math.round(n).toLocaleString('en');
+async function load(){try{const l=JSON.parse(localStorage.getItem('ep')||'null');if(l)D=l}catch(e){}
+ try{const u=await claude.use('user');db=await claude.use('db');if(db){const s=await db.doc('cfg/main').get();if(s.exists)D=JSON.parse(s.data().j)}}catch(e){}
+ render()}
+async function save(){try{localStorage.setItem('ep',JSON.stringify(D))}catch(e){}
+ try{if(db)await db.doc('cfg/main').set({j:JSON.stringify(D)});alert('تم الحفظ')}catch(e){alert('الحفظ للجميع محتاج صلاحية تعديل، اتحفظ على جهازك بس')}}
+const sel=(id,arr,fn)=>`<select id="${id}">`+arr.map((o,i)=>`<option value="${i}">${esc(fn(o))}</option>`).join('')+'</select>';
+const num=(id,v,l)=>`<label>${l}</label><input id="${id}" type="number" step="any" value="${v}">`;
+function quote(){const L=D.L,A=$('#app');
+ const mt=t=>L.mach.r.filter(m=>m.t===t);
+ A.innerHTML=`<div class="card"><label>نوع المصعد</label><select id="ty"><option value="g">جيربوكس</option><option value="l">جيرلس (MRL)</option><option value="h">هيدروليك (هوم ليفت)</option><option value="d">درام (سمارت ليفت)</option></select>
+ <div class="r"><div>${num('N',4,'عدد الوقفات')}</div><div>${num('h',3,'ارتفاع الدور')}</div><div>${num('hl',3.5,'ارتفاع الأخير')}</div></div>
+ <div class="r"><div>${num('W',1,'عرض البير م')}</div><div>${num('Dp',1,'عمق البير م')}</div></div><div id="opt"></div></div>
+ <div class="card"><label>نثريات (مبلغ)</label><input id="nth" type="number" value="0"><label>نقل (مبلغ)</label><input id="nq" type="number" value="0"><label>نسبة الربح %</label><input id="pr" type="number" value="30"><button id="go">احسب</button></div><div id="out"></div>`;
+ $('#ty').onchange=opts;opts();$('#go').onclick=calc}
+function opts(){const L=D.L,t=$('#ty').value,mt=x=>L.mach.r.filter(m=>m.t===x);let h='';
+ h+=`<label>باب خارجي</label>${sel('od',L.out.r,o=>o.n)}<label>مقاس الباب</label><select id="sz"><option>70</option><option>80</option><option>90</option><option>100</option><option>60</option></select><label>باب داخلي (كابينة)</label>${sel('id',L.inn.r,o=>o.n)}`;
+ if(t=='h')h+=`<label>مجموعة المضخة والبستم (تظهر المناسبة للمسافة)</label><select id="mc"></select>`;else h+=`<label>المكنة</label><select id="mc">${L.mach.r.map((o,i)=>o.t==t?`<option value="${i}">${esc(o.n+' '+o.o)}</option>`:'').join('')||'<option value="-1">ضيف مكنة من الأدمن</option>'}</select>`;
+ if(t!='h')h+=`<label>الأحبال (المنشأ)</label>${sel('rp',L.rope.r,o=>o.n)}<label>إنفرتر (تلقائي أو اختر)</label><select id="iv"><option value="-1">تلقائي</option>${L.inv.r.map((o,i)=>`<option value="${i}">${esc(o.n+' '+o.kw)}</option>`).join('')}</select>`;
+ if(t=='l')h+=`<label>عدد الأحبال</label><input id="nr" type="number" value="6"><label>UPS</label><select id="up"><option value="-1">من غير</option>${L.ups.r.map((o,i)=>`<option value="${i}">${esc(o.n)}</option>`).join('')}</select><label>طقم عمود الكابينة</label><select id="cr"><option>9</option><option>16</option></select><label>عمود الثقل</label><select id="wr"><option>5</option><option>9</option></select>`;
+ if(t=='g')h+=`<label>الكنترول</label><select id="ck"><option value="i">إنفرتر</option>${L.two.r.map((o,i)=>`<option value="${i}">سرعتين ${esc(o.n)}</option>`).join('')}</select><label>عمود الكابينة</label><select id="cr"><option>9</option><option>16</option></select><label>عمود الثقل</label><select id="wr"><option>5</option><option>9</option></select>`;
+ if(t!='h')h+=`<label><input id="em" type="checkbox" style="width:auto"> طوارئ</label>`;
+ if(t=='d'){h+=`<label>كابينة</label><select id="cs"><option>مربعة</option><option>دائرية</option></select><label>زيادة تشطيب الكابينة (مبلغ)</label><input id="cx" type="number" value="0"><label><input id="tw" type="checkbox" style="width:auto"> برج معدني</label>`+[1,2,3,4].map(i=>`<label>وجه ${i}</label>${sel('f'+i,[{n:'من غير',p:0},...L.enc.r],o=>o.n)}`).join('')}
+ h+=`<label><input id="cv" type="checkbox" style="width:auto"> أعمال مدنية (سعر للدور)</label><input id="cvp" type="number" value="${pv('civ')}">`;
+ if(L.ext.r.length)h+='<label>بنود إضافية</label>'+L.ext.r.map((o,i)=>`<label><input class="ex" data-i="${i}" type="checkbox" style="width:auto"> ${esc(o.n)} (${f(o.p)})</label>`).join('');
+ $('#opt').innerHTML=h;if(t=='h'){const upd=()=>{const T=(+$('#N').value-1)*+$('#h').value;$('#mc').innerHTML=L.mach.r.map((m,i)=>[m,i]).filter(x=>x[0].t=='h'&&x[0].tm>=T).sort((a,b)=>a[0].tm-b[0].tm).map(x=>`<option value="${x[1]}">${esc(x[0].n+' - بستم '+x[0].tm+'م')}</option>`).join('')||'<option value="-1">لا توجد مجموعة تكفي</option>'};['N','h'].forEach(i=>$('#'+i).oninput=upd);upd()}}
+function calc(){const L=D.L,t=$('#ty').value,N=+$('#N').value,h=+$('#h').value,hl=+$('#hl').value,W=+$('#W').value,Dp=+$('#Dp').value,V=id=>$('#'+id)&&$('#'+id).value;
+ const H=(N-1)*h+hl,T=(N-1)*h,hy=t=='h',dr=t=='d',gl=t=='l',pr=(hy||dr)?1:2,sp=hy?1.5:2,ph=[[],[],[]],add=(i,n,q,p)=>{if(q*p)ph[i].push([n,q*p,q,p])},two=pr==1;
+ const pts=Math.ceil(H/sp),k=two?2:4,jn=Math.max(0,Math.ceil(H/5)-1);
+ let cr=V('cr')||'9',wr=V('wr')||'5';
+ if(hy)add(0,'عمودين 16 مم (م)',2*H,pv('r16'));else if(dr)add(0,'دليل (طقم 9+5) م',2*H,pv('set9'));
+ else if(cr=='9'&&wr=='5')add(0,'طقم 9+5 (م)',2*H,pv('set9'));else if(cr=='16'&&wr=='5')add(0,'طقم 16+5 (م)',2*H,pv('set16'));
+ else{add(0,'عمود كابينة '+cr+' (م)',2*H,pv('r'+cr));add(0,'عمود ثقل '+wr+' (م)',2*H,pv('r'+wr))}
+ add(0,'مسامير فلانشة',k*jn*8,pv('fbolt'));add(0,'كوابيل',pts*k,pv('brk'));add(0,'بلتات',pts*k,pv('plt'));add(0,'سبورتينات',pts*k*2,pv('sup'));add(0,'مسامير خرطوش',pts*k*2+4*N,pv('crt'));add(0,'زوايا 6م',N,pv('ang'));add(0,'ركب',4*N,pv('knee'));
+ const sz=+V('sz'),od=L.out.r[V('od')],ind=L.inn.r[V('id')];add(0,'باب خارجي: '+od.n,N,priceD(od,sz));add(0,'باب داخلي: '+ind.n,1,priceD(ind,sz));
+ add(0,'مصنعية مرحلة 1',N,pv(hy?'lab1h':dr?'lab1d':'lab1g'));
+ let m=L.mach.r[V('mc')];if(!m){$('#out').innerHTML='اختار مكنة/مجموعة';return}
+ add(1,'مكنة: '+m.n,1,m.p*1);
+ if(!hy){add(1,'فرش مكنة',1,pv(dr?'baseD':'baseG'));add(1,'باراشوت',1,pv('para'));add(1,'كراسي كابينة',1,pv('chair'));if(!dr){add(1,'ظهر ثقل',1,pv('cwb'));add(1,'سوسة بير',1,pv('pit'))}
+  const rp=L.rope.r[V('rp')],nr=gl?+V('nr'):m.r*1,len=dr?H:gl?(H+7)*2:H+7;add(1,'أحبال '+rp.n+' (م)',nr*len,(dr?rp.d:rp.g)*1);add(1,'تياش',dr?nr:nr*2,pv('tass'))}
+ const ex=(W-1+Dp-1)*5/.2;let cb=hy?pv('cabH'):(dr&&V('cs')=='دائرية')?pv('cabR'):pv('cab');add(1,'كابينة (حسب مقاس البير)',1,cb+(W-1+Dp-1)*pv('cabS')/.2);if(dr)add(1,'زيادة تشطيب الكابينة',1,+V('cx'));
+ add(1,'مصنعية مكنة/مضخة',1,pv('labM'));add(1,'مصنعية كابينة',1,pv('labC'));
+ if(hy){add(2,'كنترول هيدروليك',1,pv('hCtl'));add(2,'طوارئ مدمج',1,pv('hEmg'))}
+ else{const kw=(L.mach.r[V('mc')].t=='g'&&!gl)?m.o*.746:m.o*1;let iv=L.inv.r[V('iv')];if(!iv)iv=L.inv.r.filter(x=>x.kw>kw).sort((a,b)=>a.kw-b.kw)[0];
+  if(V('ck')&&V('ck')!='i'){const o=L.two.r[V('ck')];add(2,'كنترول سرعتين '+o.n,1,o.p*1)}else if(iv){add(2,'إنفرتر '+iv.n+' '+iv.kw+' كيلو وات',1,iv.p*1);add(2,'باقي الكنترول',1,pv('ctlRest'))}
+  if($('#em').checked)add(2,'طوارئ',1,pv('emg'));if(gl&&V('up')>=0){const u=L.ups.r[V('up')];add(2,'UPS '+u.n,1,u.p*1)}}
+ add(2,'كهرباء',N,pv(hy?'elecH':'elec'));add(2,'مصنعية كهرباء',N,pv('labE'));
+ let tw=[];if(dr&&$('#tw').checked){const pm=pv('tow')+(W-1+Dp-1)*pv('towS')/.5;add(1,'برج معدني (م)',H,pm);const fc=[W,Dp,W,Dp];[1,2,3,4].forEach(i=>{const o=[{n:'',p:0},...L.enc.r][V('f'+i)];add(1,'تغطية وجه '+i+' '+o.n+' م²',fc[i-1]*H,o.p*1)})}
+ if($('#cv').checked)add(2,'أعمال مدنية (للدور)',N,+V('cvp'));
+ document.querySelectorAll('.ex:checked').forEach(c=>{const o=L.ext.r[c.dataset.i],q=o.per=='fl'?N:o.per=='m'?H:1;add(2,o.n,q,o.p*1)});
+ const S=ph.map(a=>a.reduce((s,x)=>s+x[1],0)),C=S[0]+S[1]+S[2],th=+$('#nth').value+ +$('#nq').value,tot=(C+th)*(1+ +$('#pr').value/100);
+ $('#out').innerHTML=`<div class="card"><div class="tot">${f(tot)} جنيه</div><div style="color:var(--m);font-size:13px">ارتفاع البئر ${H} م${hy?' - مسافة البستم '+T+' م':''}</div></div>`+ph.map((a,i)=>`<div class="card"><b>مرحلة ${i+1}: ${f(S[i])}</b>${admin?a.map(x=>`<div class="ln"><span>${esc(x[0])} (${+x[2].toFixed(2)}×${f(x[3])})</span><span>${f(x[1])}</span></div>`).join(''):''}</div>`).join('')+(admin?`<div class="card"><div class="ln"><span>التكلفة</span><span>${f(C)}</span></div><div class="ln"><span>نثريات + نقل</span><span>${f(th)}</span></div></div>`:'')}
+function adminUI(){const A=$('#app');if(!admin){A.innerHTML='<div class="card"><label>كلمة السر</label><input id="pw" type="password"><button id="lg">دخول</button></div>';$('#lg').onclick=()=>{if($('#pw').value==D.pw){admin=true;adminUI()}else alert('غلط')};return}
+ let h='<div class="card"><button id="sv">حفظ للجميع</button></div><div class="card"><b>الأسعار</b><div class="w"><table>'+D.P.map((x,i)=>`<tr><td><input data-p="${i}" data-f="l" value="${esc(x.l)}"></td><td><input data-p="${i}" data-f="v" type="number" step="any" value="${x.v}"></td></tr>`).join('')+'</table></div><button class="s" id="ap">+ بند سعر جديد</button></div>';
+ for(const k in D.L){const l=D.L[k];h+=`<div class="card"><b>${esc(l.t)}</b><div class="w"><table>${l.r.map((r,i)=>'<tr>'+l.c.map(c=>`<td><input data-l="${k}" data-i="${i}" data-k="${c[0]}" ${c[2]?'type="number" step="any"':''} value="${esc(r[c[0]]??'')}"></td>`).join('')+`<td><button class="s" data-d="${k}" data-i="${i}">×</button></td></tr>`).join('')}</table></div><button class="s" data-a="${k}">+ إضافة</button></div>`}
+ h+='<div class="card"><label>تغيير كلمة السر</label><input id="npw" value="'+esc(D.pw)+'"></div>';A.innerHTML=h;
+ A.oninput=e=>{const d=e.target.dataset;if(d.p!=null)D.P[d.p][d.f]=d.f=='v'?+e.target.value:e.target.value;else if(d.l){const c=D.L[d.l].c.find(c=>c[0]==d.k);D.L[d.l].r[d.i][d.k]=c[2]?+e.target.value:e.target.value}else if(e.target.id=='npw')D.pw=e.target.value};
+ A.onclick=e=>{const d=e.target.dataset;if(e.target.id=='sv')save();else if(e.target.id=='ap'){D.P.push(P('x'+Date.now(),'بند جديد',0));adminUI()}else if(d.a){const o={};D.L[d.a].c.forEach(c=>o[c[0]]=c[2]?0:'');D.L[d.a].r.push(o);adminUI()}else if(d.d){D.L[d.d].r.splice(d.i,1);adminUI()}}}
+function render(){admin=false;quote()}
+$('#t1').onclick=()=>{$('#t1').className='';$('#t2').className='s';quote()};$('#t2').onclick=()=>{$('#t2').className='';$('#t1').className='s';adminUI()};
+$('#t1').className='';load();
+</script></body></html>
